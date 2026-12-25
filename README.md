@@ -2,7 +2,7 @@
 
 **रूप — form / appearance**
 
-Version: 0.2.1
+Version: 0.2.2
 
 The sovereign **desktop theme-token core** for AGNOS, written in pure Cyrius. rupa is
 the ONE source of the desktop's visual identity: the compositor chrome
@@ -57,7 +57,7 @@ var active = rupa_theme_active();           # lazy-defaults to mudra-dark
 ```sh
 cyrius deps                               # resolve stdlib into lib/
 cyrius build programs/smoke.cyr build/rupa-smoke
-cyrius test                               # tests/*.tcyr
+cyrius test                               # tests/tcyr/*.tcyr
 ```
 
 rupa is a **leaf** — no upstream deps beyond the Cyrius stdlib. Consumers pull

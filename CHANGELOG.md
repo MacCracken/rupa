@@ -5,6 +5,85 @@ All notable changes to **rupa** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.2] - 2026-12-24 — toolchain 6.7.24, and one run instead of two on agnos
+
+A patch release: **no API, no ABI, no value changed.** The pin moves 6.7.18 → 6.7.24.
+`git diff 0.2.1 -- src` is empty, and the only line of `dist/rupa.cyr` that differs is its
+`# Version:` stamp. Moving from 0.2.1 is a tag change.
+
+### Fixed — on agnos the smoke and both suites ran `main()` twice
+
+- All three ended in `syscall(60, exit_code)`. 60 is `exit` on x86_64 Linux and `winsize` on agnos, so
+  there the program went on past its last line, where the compiler calls `main()` itself, and it
+  exited with what that second run answered. They now end in `syscall(SYS_EXIT, exit_code)`, whose
+  number each target's own stdlib file gives.
+- Counted under mirshi, which runs agnos programs on Linux: the smoke's line and each suite's summary
+  were printed twice, and are printed once now. A smoke with a wrong expected value exited 1 before
+  the repair as well.
+- No consumer was affected: the three programs are not in the bundle. On Linux they ran once.
+
+### Changed — CI refuses a `cyrius.lock` that is not what the pin resolves
+
+- The resolve step runs `cyrius deps --locked` before `cyrius deps`, as sadish's and rekha's do. This
+  closes the gap that 0.2.0 recorded. With 0.2.1's lock at this pin the step fails, naming the rows;
+  the plain `cyrius deps` alone still rewrites that lock and exits 0.
+
+### Changed — toolchain `6.7.18` → `6.7.24`
+
+- **114 assertions** (42 motion + 72 theme) pass on x86_64, on aarch64 under `qemu-aarch64` and on
+  agnos under mirshi. Every step of `ci.yml` passes. **0 of 6** files move under the 6.7.24 formatter,
+  measured by formatting in place and diffing, and no build prints a warning.
+- **No line had to change for the pin.** With comments and literals stripped, rupa has no struct,
+  float, generic, closure, subscript or indirect call, and no `!` outside `!=`. It calls no
+  `alloc_used`, `argv` or JSON function. So what these six releases changed about those does not
+  reach it. None of the names it defines is defined by the 6.7.24 stdlib.
+- **Output does not move.** A scratch program that prints rupa's public answers (every getter of the
+  four grounds, the contrast and ink choices, and a sweep of the motion calls, plain and reduced, and
+  of the colour helpers) gives the same **23,149 lines** on 6.7.24 as on 6.7.18: on x86_64, under
+  `CYRIUS_DCE=1`, on aarch64 under `qemu-aarch64`, and on agnos under mirshi. A one-bit change to a
+  token moves it.
+- **CI's smoke is about half the size.** Every pin in the range was built:
+
+  | smoke | 6.7.18 | 6.7.24 | |
+  |---|---:|---:|---|
+  | x86_64, `CYRIUS_DCE=1` (CI's build) | 25,104 | 12,912 | −48.6 % |
+  | x86_64, no DCE | 111,120 | 104,640 | −5.8 % |
+  | `--agnos`, `CYRIUS_DCE=1` | 21,480 | 12,864 | −40.1 % |
+  | `--agnos`, no DCE | 132,072 | 117,056 | −11.4 % |
+  | `--aarch64` | 135,608 | 133,312 | −1.7 % |
+
+  CI's build grew to 25,456 B at 6.7.19, fell to 18,496 B at 6.7.20 and to 12,912 B at 6.7.21, and
+  has not moved since.
+
+### Changed — `lib/` and `cyrius.lock` re-resolved from the 6.7.24 stdlib
+
+- `rm -rf lib && cyrius deps`, as CI does: **24 → 26 files**, each byte-equal to
+  `~/.cyrius/versions/6.7.24/lib/`. `alloc_scope.cyr` joins through `alloc.cyr` and `mmap.cyr` through
+  `io.cyr`. 22 of the 24 carried files changed; `args_agnos` and `fnptr` did not. The tree grew from
+  16,363 to 20,130 lines.
+- `[deps].stdlib` unchanged. rupa has no `[deps.*]` entry, so the stdlib is all there is to update.
+- `cyrius.lock` is byte-identical to one written by deleting the lock and resolving clean.
+
+### Unchanged — `dist/`
+
+- `dist/rupa.deps` is byte-identical, naming `alloc` alone. A scratch consumer that declares no stdlib
+  builds against the bundle and runs at 6.7.24.
+
+### Verified — the CI gates at 6.7.24
+
+- Thirteen planted defects, one at a time, each stopped `ci.yml`'s exact `run:` scripts. At the resolve
+  step: 0.2.1's lock, and changed hash digits. At Lint: an untracked `TODO`, trailing whitespace, a
+  150-column line, an unreadable file, a syntax error in `src/motion.cyr`. At the `dist/` step: the
+  sidecar emptied, the sidecar deleted, the requires block stripped, a stale bundle. At Run smoke: the
+  flash-band floor removed, and mudra-dark's accent off by one bit. The clean tree passes.
+- CI's install step, run from `main`'s `install.sh` into an empty `HOME`, installs 6.7.24, with `lib/`,
+  `cycc`, `cyrius`, `cyrfmt` and `cyrlint` byte-equal to the store this entry was measured on.
+
+### Docs
+
+- `README.md`'s `Version:` line reads `0.2.2`, and its `cyrius test` line names the folder the suites
+  are in.
+
 ## [0.2.1] - 2026-11-06 — toolchain 6.7.18, and nothing moved
 
 A patch release: **no API, no ABI, no value changed.** The pin moves 6.7.9 → 6.7.18.
