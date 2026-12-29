@@ -45,7 +45,7 @@ fn main() {
     assert_eq(rupa_theme_is_dark(sl), 0, "shanta-light is light");
     assert_eq(rupa_theme_bg(sl), 0xF2ECDD, "shanta-light bg = rice paper");
     assert_eq(rupa_theme_widget(sl), 0xFFFFFF, "shanta-light widget = white");
-    assert_eq(rupa_theme_accent(sl), 0xC1963A, "shanta-light accent = warm gold");
+    assert_eq(rupa_theme_accent(sl), 0xA57C24, "shanta-light accent = a gold dark enough to be seen on white");
 
     # -- 0xRRGGBB channel helpers ------------------------------------------
     test_group("rupa — color channel helpers");
@@ -68,7 +68,7 @@ fn main() {
     assert_eq(rupa_theme_accent(rupa_theme_active()), 0x00E5FF, "default active = mudra-dark");
     assert_eq(rupa_theme_is_dark(rupa_theme_active()), 1, "default active is dark");
     rupa_theme_set_active(rupa_theme_shanta_light());
-    assert_eq(rupa_theme_accent(rupa_theme_active()), 0xC1963A, "set_active -> shanta-light");
+    assert_eq(rupa_theme_accent(rupa_theme_active()), 0xA57C24, "set_active -> shanta-light");
     assert_eq(rupa_theme_set_active_name("mudra-dark"), 1, "set_active_name known = 1");
     assert_eq(rupa_theme_accent(rupa_theme_active()), 0x00E5FF, "active back to mudra-dark");
     assert_eq(rupa_theme_set_active_name("bogus"), 0, "set_active_name unknown = 0");
@@ -82,15 +82,15 @@ fn main() {
     assert_eq(rupa_theme_on_accent(rupa_theme_mudra_dark()),   0x0B0C0E, "mudra-dark on-accent = carbon void");
     assert_eq(rupa_theme_on_accent(rupa_theme_mudra_light()),  0x17191E, "mudra-light on-accent = ink");
     assert_eq(rupa_theme_on_accent(rupa_theme_shanta_dark()),  0x14110C, "shanta-dark on-accent = warm void");
-    assert_eq(rupa_theme_on_accent(rupa_theme_shanta_light()), 0x2B2620, "shanta-light on-accent = ink");
+    assert_eq(rupa_theme_on_accent(rupa_theme_shanta_light()), 0x14110C, "shanta-light on-accent = the void");
 
     # ⛔ THE POINT IS LEGIBILITY, SO ASSERT LEGIBILITY — not just that a field round-trips. Every
     # ground must clear the WCAG AA floor for normal text (4.5:1) against its OWN accent. A future
     # palette change that breaks one of these breaks the guarantee, and this is what says so.
     # ⚠ The figures are `rupa_contrast`'s approximation (x100), which reads slightly HIGH against
-    # the true ^2.4 computation — the true ratios are 12.72 / 4.64 / 11.27 / 5.49, all of which also
-    # clear 4.5:1. The floor is asserted, not the exact number, so the approximation cannot silently
-    # become the specification.
+    # the true ^2.4 computation — the true ratios are 12.72 / 4.64 / 11.27 / 4.94, all of which also
+    # clear 4.5:1 (`contrast.tcyr` computes them). The floor is asserted, not the exact number, so the
+    # approximation cannot silently become the specification.
     var t_md = rupa_theme_mudra_dark();
     var t_ml = rupa_theme_mudra_light();
     var t_sd = rupa_theme_shanta_dark();

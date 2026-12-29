@@ -2,7 +2,7 @@
 
 **रूप — form / appearance**
 
-Version: 0.2.2
+Version: 0.2.3
 
 The sovereign **desktop theme-token core** for AGNOS, written in pure Cyrius. rupa is
 the ONE source of the desktop's visual identity: the compositor chrome
@@ -36,10 +36,14 @@ consumer packs to its own framebuffer format via `rupa_color_r/g/b`):
 | `widget` | raised widget / window body / input surface |
 | `line` | hairline / divider / border |
 | `ink` / `mute` / `faint` | primary / secondary / tertiary text |
-| `accent` | verify seal / focus / firefly — the one bold hue |
-| `alert` | unsigned / destructive / error |
-| `held` | pending / sandbox / held |
+| `accent` | where the keys go: the active window, the caret, the focused control. Nothing else |
+| `on_accent` | text on an `accent` fill |
+| `alert` | something broke, or destroys |
+| `held` | something waits for you |
 | `radius` / `font` | corner radius px · font scale (permille) |
+
+`ink`, `mute`, `alert` and `held` can be read as text on all three surfaces of every ground (4.5:1 or more), and `accent`
+stands out from them (3:1 or more). `faint` is for what is switched off.
 
 ## API
 

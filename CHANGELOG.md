@@ -5,6 +5,38 @@ All notable changes to **rupa** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.3] - 2026-12-29 — colours that can be read
+
+Every text colour can be read on every surface now, and the accent has one meaning. **Six colour values change**, five of them in
+SHANTA light, so whatever draws with rupa looks a little different there. No function changes.
+
+### Changed — six values that were too faint
+
+| Ground | Token | Was | Is | On its worst surface |
+|---|---|---|---|---|
+| SHANTA light | `mute` | `847B6C` | `6E6658` | 3.54 → 4.81 : 1 |
+| SHANTA light | `alert` | `B06A3E` | `96552D` | 3.58 → 4.90 : 1 |
+| SHANTA light | `held` | `6F7D5F` | `4F7339` | 3.73 → 4.64 : 1 |
+| SHANTA light | `accent` | `C1963A` | `A57C24` | 2.32 → 3.23 : 1 |
+| SHANTA light | `on_accent` | `2B2620` | `14110C` | 4.94 : 1 on the new accent, where the old ink has 3.93 |
+| MUDRA light | `held` | `946213` | `8E5E12` | 4.35 → 4.65 : 1 |
+
+- `held` in SHANTA light was a grey green that passed for `mute`, so "waiting" read as ordinary text. It is a plain green now.
+- `mute` and `alert` are the values that abacus 1.1.1 had already put in place of rupa's for itself.
+- ⚠ A consumer that mixes the accent with another colour, or keeps a copy of one of these values, has to look again.
+
+### Changed — what the accent says
+
+- **`accent` means where the keys go, and nothing else** (operator, 2026-12-26): the active window, the caret, the focused control.
+  `held` means that something waits for you and `alert` that something broke or destroys. The comments and the README say so; what
+  is drawn is up to each consumer.
+
+### Tests
+
+- **`tests/tcyr/contrast.tcyr`** (33): on all four grounds `ink`, `mute`, `alert` and `held` have 4.5:1 on `bg`, `panel` and `widget`,
+  `on_accent` has it on `accent`, `accent` has 3:1 on all three, and `held` differs from `mute` in hue. It computes the WCAG ratio
+  itself, because `rupa_contrast` is off by a tenth either way. Each of the six old values makes it fail.
+
 ## [0.2.2] - 2026-12-24 — toolchain 6.7.24, and one run instead of two on agnos
 
 A patch release: **no API, no ABI, no value changed.** The pin moves 6.7.18 → 6.7.24.

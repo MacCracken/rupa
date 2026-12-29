@@ -1,0 +1,91 @@
+# contrast — every text colour of every ground can be read on every surface it is drawn on.
+#
+# ⛔ THE RATIO IS COMPUTED HERE, by the WCAG 2 formula, and not by `rupa_contrast`. That one squares where sRGB
+# takes the power of 2.4, so it is off by a tenth either way, which is more than these colours have to spare. The
+# formula is checked first, against ratios that WCAG tools publish.
+include "src/theme.cyr"
+
+var CT_ONE = 1000000;             # 1.0 in this file
+
+fn ct_mul(a, b): i64 { return a * b / CT_ONE; }
+
+# One sRGB byte as linear light: c / 12.92 at the dark end, ((c + 0.055) / 1.055) ^ 2.4 above it. x ^ 2.4 is x^2 times
+# the fifth root of x^2, and that root is found by halving.
+fn ct_linear(c): i64 {
+    if (c <= 10) { return c * CT_ONE * 100 / (255 * 1292); }
+    var x = (c * 1000 + 14025) * CT_ONE / 269025;
+    var x2 = ct_mul(x, x);
+    var lo = 0;
+    var hi = CT_ONE + 1;
+    while (hi - lo > 1) {
+        var m = (lo + hi) / 2;
+        var m2 = ct_mul(m, m);
+        if (ct_mul(ct_mul(m2, m2), m) <= x2) { lo = m; } else { hi = m; }
+    }
+    return ct_mul(x2, lo);
+}
+
+fn ct_luminance(c): i64 {
+    var r = ct_linear(rupa_color_r(c));
+    var g = ct_linear(rupa_color_g(c));
+    var b = ct_linear(rupa_color_b(c));
+    return (2126 * r + 7152 * g + 722 * b) / 10000;
+}
+
+# The ratio of two colours, times 100 and rounded down.
+fn ct_ratio(a, b): i64 {
+    var la = ct_luminance(a) + CT_ONE / 20;
+    var lb = ct_luminance(b) + CT_ONE / 20;
+    if (la < lb) { var t = la; la = lb; lb = t; }
+    return la * 100 / lb;
+}
+
+fn ct_least(t, c): i64 {
+    var a = ct_ratio(c, rupa_theme_bg(t));
+    var b = ct_ratio(c, rupa_theme_panel(t));
+    var w = ct_ratio(c, rupa_theme_widget(t));
+    if (b < a) { a = b; }
+    if (w < a) { a = w; }
+    return a;
+}
+
+# How far two colours are apart in hue: the greatest difference between them in red - green or green - blue, 0..510.
+fn ct_abs(v): i64 { if (v < 0) { return 0 - v; } return v; }
+fn ct_hue_gap(a, b): i64 {
+    var rg = ct_abs((rupa_color_r(a) - rupa_color_g(a)) - (rupa_color_r(b) - rupa_color_g(b)));
+    var gb = ct_abs((rupa_color_g(a) - rupa_color_b(a)) - (rupa_color_g(b) - rupa_color_b(b)));
+    if (rg > gb) { return rg; }
+    return gb;
+}
+
+fn ct_ground(t) {
+    test_group(rupa_theme_name(t));
+    assert_gte(ct_least(t, rupa_theme_ink(t)), 450, "ink can be read on all three surfaces");
+    assert_gte(ct_least(t, rupa_theme_mute(t)), 450, "mute too");
+    assert_gte(ct_least(t, rupa_theme_alert(t)), 450, "and alert");
+    assert_gte(ct_least(t, rupa_theme_held(t)), 450, "and held");
+    assert_gte(ct_ratio(rupa_theme_on_accent(t), rupa_theme_accent(t)), 450, "on-accent can be read on the accent");
+    assert_gte(ct_least(t, rupa_theme_accent(t)), 300, "the accent stands out from all three surfaces");
+    # "waiting" is drawn in `held` beside words in `mute`. Both are about as dark, so the hue has to part them.
+    assert_gte(ct_hue_gap(rupa_theme_held(t), rupa_theme_mute(t)), 30, "held is not taken for mute");
+    return 0;
+}
+
+fn main() {
+    alloc_init();
+    test_group("the formula, against published ratios");
+    assert_eq(ct_ratio(0x000000, 0xFFFFFF), 2100, "black on white is 21:1");
+    assert_eq(ct_ratio(0x767676, 0xFFFFFF), 454, "767676, the lightest grey that passes on white, is 4.54:1");
+    assert_eq(ct_ratio(0x777777, 0xFFFFFF), 447, "and 777777 fails, 4.47:1");
+    assert_eq(ct_ratio(0xFF0000, 0xFFFFFF), 399, "pure red on white is 3.99:1");
+    assert_eq(ct_ratio(0xFFFFFF, 0x767676), 454, "either way round");
+
+    ct_ground(rupa_theme_mudra_dark());
+    ct_ground(rupa_theme_mudra_light());
+    ct_ground(rupa_theme_shanta_dark());
+    ct_ground(rupa_theme_shanta_light());
+    return assert_summary();
+}
+
+var exit_code = main();
+syscall(SYS_EXIT, exit_code);
